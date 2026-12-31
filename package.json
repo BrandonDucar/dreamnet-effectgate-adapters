@@ -1,6 +1,6 @@
 {
   "name": "dreamnet-effectgate-adapters",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Zero-dependency canonical EffectGateContract adapters and conformance suite for AWS Strands, Closegate, DreamNet/OpenClaw, and external agent runtimes.",
   "type": "module",
   "main": "./src/effectgate_conformance_adapter.mjs",
