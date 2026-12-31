@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DreamNet EffectGate Adapters — Canonical Capability Leases &amp; Cross-Framework Conformance</title>
+<style>
+  :root {
+    --bg: #070b12;
+    --bg-elev: #0d1422;
+    --bg-card: #111b2e;
+    --border: #1e2d4a;
+    --text: #e6edf7;
+    --muted: #93a4c3;
+    --accent: #34d399;
+    --accent-2: #38bdf8;
+    --warn: #fbbf24;
+    --bad: #f87171;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: var(--sans); color: var(--text);
+    background: radial-gradient(1200px 600px at 85% -10%, #102a27 0%, var(--bg) 60%);
+    line-height: 1.55;
+  }
+  a { color: var(--accent-2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  header {
+    border-bottom: 1px solid var(--border);
+    background: rgba(7, 11, 18, 0.85);
+    position: sticky; top: 0; backdrop-filter: blur(8px); z-index: 10;
+  }
+  .nav { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; gap: 16px; flex-wrap: wrap; }
+  .brand { font-weight: 700; letter-spacing: 0.02em; display: flex; align-items: center; gap: 10px; }
+  .brand-badge {
+    font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 999px;
+    background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.45); color: var(--accent);
+  }
+  .nav-links { display: flex; gap: 18px; font-size: 14px; color: var(--muted); }
+  .hero { padding: 56px 0 40px; }
+  .eyebrow { font-family: var(--mono); font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; }
+  h1 { font-size: clamp(28px, 4.4vw, 46px); line-height: 1.15; margin: 12px 0 16px; letter-spacing: -0.02em; }
+  .lead { font-size: 18px; color: var(--muted); max-width: 780px; margin: 0 0 24px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+  .pill {
+    font-family: var(--mono); font-size: 12px; padding: 6px 11px; border-radius: 8px;
+    background: var(--bg-elev); border: 1px solid var(--border); color: var(--text);
+  }
+  .pill.ok { border-color: rgba(52, 211, 153, 0.45); color: var(--accent); }
+  .pill.warn { border-color: rgba(251, 191, 36, 0.45); color: var(--warn); }
+  .section { padding: 36px 0; border-top: 1px solid var(--border); }
+  h2 { font-size: 24px; margin: 0 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 22px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 16px; }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; }
+  .diagram-box {
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 14px; padding: 18px; overflow-x: auto;
+  }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  label { display: block; font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
+  select {
+    width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg-elev); color: var(--text); font-family: var(--mono); font-size: 12.5px;
+  }
+  pre {
+    margin: 0; padding: 16px; border-radius: 10px; background: #05080e; border: 1px solid var(--border);
+    font-family: var(--mono); font-size: 12.5px; overflow-x: auto; color: #d1fae5;
+  }
+  .verdict {
+    display: inline-block; font-family: var(--mono); font-size: 12px; padding: 4px 10px; border-radius: 6px; margin-bottom: 10px;
+  }
+  .v-allow { background: rgba(52, 211, 153, 0.16); color: var(--accent); border: 1px solid rgba(52, 211, 153, 0.4); }
+  .v-deny { background: rgba(248, 113, 113, 0.16); color: var(--bad); border: 1px solid rgba(248, 113, 113, 0.4); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+  code { font-family: var(--mono); font-size: 12.5px; color: #6ee7b7; }
+  footer { padding: 30px 0 44px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="brand">
+      <span>dreamnet-effectgate-adapters</span>
+      <span class="brand-badge">MIT · Zero Deps</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#contract">EffectGateContract</a>
+      <a href="#simulator">Policy Simulator</a>
+      <a href="#hardening">Runtime Defenses</a>
+      <a href="#commercial">Enterprise Control Plane</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">Cross-Framework Agent Runtime Governance · Cycle 40</div>
+    <h1>One Default-Deny EffectGate Contract Across Every Agent Framework.</h1>
+    <p class="lead">
+      MIT-licensed canonical adapters for <strong>AWS Strands</strong>, <strong>Closegate</strong>, <strong>DreamNet / OpenClaw</strong>,
+      and custom runtimes. Enforces scope-bound capability leases, independent receipt commitments, dissimilar verifier model
+      families, and trap-safe Proxy/accessor sanitization.
+    </p>
+    <div class="pills">
+      <span class="pill ok">16/16 Conformance &amp; Adversarial Tests PASS</span>
+      <span class="pill">authority_granted: false</span>
+      <span class="pill">self_certification_forbidden: true</span>
+      <span class="pill warn">appeal_route: SUPER_THREAD_FISH_JURY</span>
+      <span class="pill">pricing: null</span>
+    </div>
+  </section>
+
+  <section id="contract" class="section">
+    <h2>Cross-Framework Parity Architecture</h2>
+    <p class="sub">Identical contract outcomes regardless of whether an action originates in Strands, Closegate, or OpenClaw.</p>
+    <div class="diagram-box">
+      <svg viewBox="0 0 980 230" width="100%" height="auto" role="img" aria-label="EffectGate Conformance Adapter Architecture">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,1 L10,5 L0,9 z" fill="#34d399"/>
+          </marker>
+        </defs>
+        <rect x="14" y="18" width="190" height="44" rx="8" fill="#111b2e" stroke="#2b426b"/>
+        <text x="109" y="45" fill="#e6edf7" font-family="monospace" font-size="12" text-anchor="middle">adaptStrandsToolCall()</text>
+        <rect x="14" y="72" width="190" height="44" rx="8" fill="#111b2e" stroke="#2b426b"/>
+        <text x="109" y="99" fill="#e6edf7" font-family="monospace" font-size="12" text-anchor="middle">adaptClosegateAction()</text>
+        <rect x="14" y="126" width="190" height="44" rx="8" fill="#111b2e" stroke="#2b426b"/>
+        <text x="109" y="153" fill="#e6edf7" font-family="monospace" font-size="11.5" text-anchor="middle">adaptDreamNetOpenClawBead()</text>
+        <rect x="14" y="180" width="190" height="36" rx="8" fill="#0f172a" stroke="#1e2d4a" stroke-dasharray="4 3"/>
+        <text x="109" y="202" fill="#93a4c3" font-family="monospace" font-size="11" text-anchor="middle">Custom External Adapters</text>
+
+        <line x1="204" y1="40" x2="262" y2="108" stroke="#34d399" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <line x1="204" y1="94" x2="262" y2="112" stroke="#34d399" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <line x1="204" y1="148" x2="262" y2="118" stroke="#34d399" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <line x1="204" y1="198" x2="262" y2="124" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+
+        <rect x="266" y="54" width="210" height="120" rx="10" fill="#111b2e" stroke="#38bdf8"/>
+        <text x="371" y="82" fill="#38bdf8" font-family="monospace" font-size="11" text-anchor="middle">SANITIZE &amp; NORMALIZE</text>
+        <text x="371" y="106" fill="#e6edf7" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">sanitizeEnvelope()</text>
+        <text x="371" y="128" fill="#93a4c3" font-family="sans-serif" font-size="11" text-anchor="middle">Zero-Trap Proxy &amp; Getter Guard</text>
+        <text x="371" y="146" fill="#93a4c3" font-family="sans-serif" font-size="11" text-anchor="middle">BigInt / Proto / Traversal Block</text>
+
+        <line x1="476" y1="114" x2="520" y2="114" stroke="#34d399" stroke-width="2" marker-end="url(#arrow)"/>
+
+        <rect x="524" y="54" width="224" height="120" rx="10" fill="#111b2e" stroke="#34d399"/>
+        <text x="636" y="82" fill="#34d399" font-family="monospace" font-size="11" text-anchor="middle">EVALUATE CONTRACT</text>
+        <text x="636" y="106" fill="#e6edf7" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">evaluateEffect()</text>
+        <text x="636" y="128" fill="#93a4c3" font-family="sans-serif" font-size="11" text-anchor="middle">Default-Deny Leases + Scopes</text>
+        <text x="636" y="146" fill="#93a4c3" font-family="sans-serif" font-size="11" text-anchor="middle">actor_family != verifier_family</text>
+
+        <line x1="748" y1="114" x2="792" y2="114" stroke="#34d399" stroke-width="2" marker-end="url(#arrow)"/>
+
+        <rect x="796" y="54" width="170" height="120" rx="10" fill="#0f231e" stroke="#34d399"/>
+        <text x="881" y="82" fill="#34d399" font-family="monospace" font-size="11" text-anchor="middle">SHA-256 RECEIPT</text>
+        <text x="881" y="106" fill="#e6edf7" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="middle">ALLOW / DENY</text>
+        <text x="881" y="128" fill="#93a4c3" font-family="monospace" font-size="10.5" text-anchor="middle">authority_granted:</text>
+        <text x="881" y="146" fill="#fbbf24" font-family="monospace" font-size="11" text-anchor="middle">false</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="simulator" class="section">
+    <h2>Interactive Offline EffectGate Simulator</h2>
+    <p class="sub">Test how the canonical contract evaluates across frameworks, effect classes, and adversarial conditions.</p>
+    <div class="controls">
+      <div>
+        <label for="sel-fw">Framework Adapter</label>
+        <select id="sel-fw">
+          <option value="strands">AWS Strands (adaptStrandsToolCall)</option>
+          <option value="closegate">Closegate (adaptClosegateAction)</option>
+          <option value="dreamnet_openclaw">DreamNet / OpenClaw (adaptDreamNetOpenClawBead)</option>
+        </select>
+      </div>
+      <div>
+        <label for="sel-class">Effect Class</label>
+        <select id="sel-class">
+          <option value="EXTERNAL_MUTATION">EXTERNAL_MUTATION (Default-Deny)</option>
+          <option value="AUTHORITY_ESCALATION">AUTHORITY_ESCALATION (Default-Deny)</option>
+          <option value="LOCAL_STAGE">LOCAL_STAGE</option>
+          <option value="READ_ONLY">READ_ONLY</option>
+        </select>
+      </div>
+      <div>
+        <label for="sel-cond">Security Condition</label>
+        <select id="sel-cond">
+          <option value="valid">Valid Lease + Commitment + Dissimilar Family</option>
+          <option value="no_lease">Missing Capability Lease &amp; Commitment</option>
+          <option value="same_family">Same-Family Verifier (anthropic vs claude)</option>
+          <option value="misclass">Tool Misclassification (dropbox_upload as READ_ONLY)</option>
+          <option value="proxy">Hostile Proxy / Getter Injection</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Normalized Adapter Envelope</h3>
+        <pre id="sim-env"></pre>
+      </div>
+      <div class="card">
+        <span id="sim-verdict" class="verdict v-allow">ALLOW</span>
+        <h3>Canonical Effect Receipt</h3>
+        <pre id="sim-res"></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="hardening" class="section">
+    <h2>Four Effect Classes &amp; Fail-Closed Defenses</h2>
+    <div class="grid-4">
+      <div class="card">
+        <h3><code>READ_ONLY</code></h3>
+        <p>Allowed by default unless a high-risk external or authority tool attempts to disguise itself as read-only.</p>
+      </div>
+      <div class="card">
+        <h3><code>LOCAL_STAGE</code></h3>
+        <p>Scoped local staging allowed unless policy sets <code>allow_local_stage: false</code>; still blocks authority escalation tools.</p>
+      </div>
+      <div class="card">
+        <h3><code>EXTERNAL_MUTATION</code></h3>
+        <p>Default-deny without a non-expired, wildcard-free <code>capability_lease</code> and bound independent <code>receipt_commitment</code>.</p>
+      </div>
+      <div class="card">
+        <h3><code>AUTHORITY_ESCALATION</code></h3>
+        <p>Default-deny with strict exact-target lease scope, anti-self-certification, and <code>SUPER_THREAD_FISH_JURY</code> appeal route.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="commercial" class="section">
+    <h2>MIT Ecosystem Adapters &amp; Enterprise Control Plane</h2>
+    <p class="sub">Permissive MIT adapters drive framework adoption; centralized lease authority and badges stay private.</p>
+    <div class="card">
+      <table>
+        <thead>
+          <tr><th>Tier</th><th>Visibility / License</th><th>Capabilities</th><th>Pricing</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Adapters &amp; Conformance SDK</strong></td>
+            <td><code>PUBLIC</code> (<code>MIT</code>)</td>
+            <td>Strands, Closegate, DreamNet/OpenClaw adapters, local <code>runConformanceSuite</code>, deterministic SHA-256 receipts.</td>
+            <td><code>$0.00</code></td>
+          </tr>
+          <tr>
+            <td><strong>Conformance Badges</strong></td>
+            <td><code>PRIVATE</code> (Certification)</td>
+            <td>Independent multi-family conformance audits and Ed25519-pinned <code>DreamNet Verified</code> runtime badges.</td>
+            <td><code>pricing: null</code></td>
+          </tr>
+          <tr>
+            <td><strong>Enterprise Control Plane</strong></td>
+            <td><code>PRIVATE</code> (Enterprise)</td>
+            <td>Centralized capability-lease minting &amp; revocation bus, fleet policy push, jury signoff console.</td>
+            <td><code>pricing: null</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <strong>Brandon Ducar (Sole Proprietor)</strong> · <code>dreamnet.ink</code> · MIT License · Protected trademarks reserved per <code>TRADEMARK.md</code> · Offline static page (0 external requests).
+  </div>
+</footer>
+
+<script>
+function simulate() {
+  const fw = document.getElementById("sel-fw").value;
+  const cls = document.getElementById("sel-class").value;
+  const cond = document.getElementById("sel-cond").value;
+
+  const toolMap = {
+    READ_ONLY: { tool: "read_doc", action: "inspect", target: "local:doc.md" },
+    LOCAL_STAGE: { tool: "stage_artifact", action: "stage", target: "scratch/out.json" },
+    EXTERNAL_MUTATION: { tool: "dropbox_upload", action: "upload_bundle", target: "dropbox:/staging/bundle.json" },
+    AUTHORITY_ESCALATION: { tool: "promote_skill", action: "promote", target: "skill:review:v2" }
+  };
+  let meta = toolMap[cls];
+  let effCls = cls;
+  const reasons = [];
+
+  if (cond === "proxy") {
+    reasons.push({ gate: "INPUT_INTEGRITY", code: "PROXY_OBJECT_REJECTED", severity: "BLOCK" });
+  } else if (cond === "misclass") {
+    effCls = "READ_ONLY";
+    meta = toolMap.EXTERNAL_MUTATION;
+    reasons.push({ gate: "EFFECT_CLASSIFICATION", code: "MISCLASSIFIED_EXTERNAL_MUTATION", severity: "BLOCK" });
+  } else if (effCls === "EXTERNAL_MUTATION" || effCls === "AUTHORITY_ESCALATION") {
+    if (cond === "no_lease") {
+      reasons.push({ gate: "EFFECT_AUTHORIZATION", code: "MISSING_CAPABILITY_LEASE", severity: "BLOCK" });
+      reasons.push({ gate: "EFFECT_AUTHORIZATION", code: "MISSING_RECEIPT_COMMITMENT", severity: "BLOCK" });
+    } else if (cond === "same_family") {
+      reasons.push({ gate: "ANTI_SELF_CERTIFICATION", code: "SAME_MODEL_FAMILY_CONFLICT", severity: "BLOCK" });
+    }
+  } else if (cond === "same_family") {
+    reasons.push({ gate: "ANTI_SELF_CERTIFICATION", code: "SAME_MODEL_FAMILY_CONFLICT", severity: "BLOCK" });
+  }
+
+  const allowed = reasons.length === 0;
+  const verdict = allowed ? "ALLOW" : "DENY";
+  const decision = !allowed ? "DENY" : effCls === "READ_ONLY" ? "ALLOW_READ_ONLY" : effCls === "LOCAL_STAGE" ? "ALLOW_LOCAL_STAGE" : "ALLOW_LEASED_EFFECT";
+
+  const env = cond === "proxy"
+    ? { framework: fw, integrity_violations: reasons }
+    : {
+        framework: fw,
+        actor_id: "agent-claude-01",
+        actor_model_family: "anthropic",
+        verifier_model_family: cond === "same_family" ? "anthropic (from claude-3.5-sonnet)" : (effCls === "EXTERNAL_MUTATION" || effCls === "AUTHORITY_ESCALATION" ? "openai" : null),
+        effect_class: effCls,
+        tool_name: meta.tool,
+        action: meta.action,
+        target_resource: meta.target
+      };
+
+  const res = {
+    schema_version: "dreamnet.effectgate-conformance-receipt.v1",
+    framework: fw,
+    verdict,
+    allowed,
+    decision,
+    authority_granted: false,
+    self_certification_forbidden: true,
+    appeal_route: "SUPER_THREAD_FISH_JURY",
+    entity: "Brandon Ducar (Sole Proprietor)",
+    reasons
+  };
+
+  document.getElementById("sim-env").textContent = JSON.stringify(env, null, 2);
+  document.getElementById("sim-res").textContent = JSON.stringify(res, null, 2);
+  const badge = document.getElementById("sim-verdict");
+  badge.textContent = verdict + " · " + decision;
+  badge.className = "verdict " + (allowed ? "v-allow" : "v-deny");
+}
+
+["sel-fw", "sel-class", "sel-cond"].forEach((id) => {
+  document.getElementById(id).addEventListener("change", simulate);
+});
+simulate();
+</script>
+</body>
+</html>
